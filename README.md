@@ -4,7 +4,7 @@ Safely convert Canon **CR2/CR3** RAW files to **JPEG**, **HEIC**, or **lossy
 DNG** on macOS to reclaim disk space — with verification before anything is
 removed, and **no automatic deletion, ever**.
 
-One stdlib-only Python script; nothing to `pip install`.
+The Mac app includes Python; nothing to `pip install`.
 
 ![The RawConvert wizard converting a folder of RAW photos](assets/RawConvertScreenshot.png)
 
@@ -20,48 +20,61 @@ while staying editable. JPEG/HEIC are "developed" but save a predictable
 **[FORMATS.md](FORMATS.md) explains the trade-offs in depth** — what each
 format keeps and loses, size expectations, compatibility, and how to decide.
 
-## Download
+## Install and launch
 
 **Photographers: start at the [RawConvert page](https://iamluisj.github.io/RawConvert/)** —
-what it does, why it's safe, and a one-click download.
+what it does, why it's safe, and how to get started.
 
-1. Grab the latest `RawConvert-x.y.z.zip` from the
-   [Releases page](../../releases) and unzip it anywhere (your Applications
-   or Desktop folder is fine).
-2. **Right-click `RawConvert.command` and choose Open**, then click **Open**
-   in the dialog. macOS shows a caution message for anything downloaded
-   outside the App Store — this one-time step tells it you trust the app.
-   After that, a normal double-click works.
-3. Your browser opens with the RawConvert wizard. Follow the six steps —
-   nothing is ever deleted; originals are set aside for *you* to review.
+### Download the Mac app (recommended, v1.1.0+)
 
-On a brand-new Mac, the first launch may offer to install Apple's free
-"Command Line Tools" — click Install, let it finish, and launch again.
+1. Download **`RawConvert-x.y.z-app.zip`** from
+   [Releases](https://github.com/IAmLuisJ/RawConvert/releases/latest) and unzip it.
+2. Drag **RawConvert.app** into **Applications**.
+3. Press **⌘ Space**, type **RawConvert**, and press **Return**.
+4. The wizard opens in your browser. Its checkup screen explains any
+   optional conversion tools you need.
 
-## GUI for non-technical users
+Python is bundled. There is no command file to find or Terminal window to
+keep open. The app runs on Apple Silicon and Intel Macs, macOS 12 or later.
 
-Double-click **`RawConvert.command`** — a local page opens in your browser
-and walks you through the whole flow: tool checkup → choose folder →
-compare formats on one photo → convert with live progress → review the
-set-aside originals in Finder. The GUI has **no way to delete photos**;
-like the CLI, it only stages originals into `_rawconvert_trash/` for you to
-review and empty yourself.
+**First launch blocked?** For an app you downloaded from this repository,
+try opening it once, then go to **System Settings → Privacy & Security →
+Open Anyway** and confirm. Current builds are not Apple-notarized.
+[Apple's instructions](https://support.apple.com/en-us/102445) explain this
+per-app approval.
 
-Notes for first use:
-- If macOS blocks the double-click (a downloaded `.command` file),
-  right-click it and choose **Open** once.
-- On a brand-new Mac, the first `python3` run may prompt to install Apple's
-  Command Line Tools — accept and relaunch.
-- The page is served only to your own Mac (`127.0.0.1`) with a per-session
-  token; nothing is exposed to the network.
-- Keep the Terminal window it opens in the background; closing it stops the
-  app (a running conversion can always be resumed by starting again).
+If the release only contains `RawConvert-x.y.z.zip`, it is the older source
+download. Follow the [command-file launch guide](LAUNCH.md#source-or-older-downloads).
+
+### Install with Homebrew
+
+[Homebrew](https://brew.sh) installs the app and exiftool together:
+
+```sh
+brew tap iamluisj/rawconvert https://github.com/IAmLuisJ/RawConvert
+brew install --cask iamluisj/rawconvert/rawconvert
+```
+
+Then open **RawConvert** from **Applications** or **Spotlight**, or run
+`rawconvert`. Update with `brew update` followed by
+`brew upgrade --cask rawconvert`. This repository is the tap; no separate
+Homebrew repository is required.
+
+**[Full launch guide and troubleshooting](LAUNCH.md)** — first launch,
+reopening the browser, quitting, older downloads, and optional tools.
+
+The wizard walks through tool checkup → choose folder → compare one photo
+→ convert → review originals in Finder. Its page is served only to your
+own Mac (`127.0.0.1`) with a per-session token. Closing the browser leaves
+the app running; open RawConvert again to return to it. Use **Quit
+RawConvert** in the wizard to stop the app.
 
 ## Requirements
 
 | Tool | Needed for | Install |
 |---|---|---|
 | macOS `sips` | everything | built in |
+| Python 3.9+ | source download only | included in the Mac app; otherwise [python.org](https://www.python.org/downloads/macos/) or `brew install python` |
 | [exiftool](https://exiftool.org) | best JPEGs (camera-rendered, full metadata) | macOS package from exiftool.org, or `brew install exiftool` |
 | [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) | `--to dng` only | free download |
 
@@ -70,6 +83,9 @@ Check what you have:
 ```sh
 python3 rawconvert.py doctor
 ```
+
+With the Homebrew install, use `rawconvert doctor`. The same `rawconvert`
+prefix works for all CLI commands below in place of `python3 rawconvert.py`.
 
 ## Commands
 

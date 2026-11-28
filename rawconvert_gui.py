@@ -10,6 +10,7 @@ _rawconvert_trash/ are reviewed and emptied by a human, in Finder.
 """
 from __future__ import annotations
 
+import errno
 import json
 import os
 import secrets
@@ -22,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import rawconvert
+import rawconvert_launch as launch
 
 BASE_DIR = Path(__file__).resolve().parent
 FROZEN = bool(getattr(sys, "frozen", False))  # True inside the built .app
@@ -37,6 +39,12 @@ if FROZEN and _bundled_exiftool.exists():
     os.environ.setdefault("RAWCONVERT_EXIFTOOL", str(_bundled_exiftool))
 
 
+def cli_command(*args) -> list:
+    if FROZEN:
+        return [sys.executable, *args]
+    return [sys.executable, str(BASE_DIR / "rawconvert.py"), *args]
+
+
 def build_job_cmd(folder: str, options: dict) -> list:
     """CLI invocation for a conversion job (patched in tests).
 
@@ -44,11 +52,7 @@ def build_job_cmd(folder: str, options: dict) -> list:
     disk — the app re-executes itself with RAWCONVERT_RUN_CLI=1 (handled at
     the top of main()) so the same binary serves as the CLI subprocess.
     """
-    if FROZEN:
-        cmd = [sys.executable, "process", folder]
-    else:
-        cmd = [sys.executable, str(BASE_DIR / "rawconvert.py"), "process",
-               folder]
+    cmd = cli_command("process", folder)
     cmd += ["--to", options.get("format", "dng"), "--progress-json"]
     if options.get("quality"):
         cmd += ["--quality", str(int(options["quality"]))]
@@ -186,9 +190,9 @@ def run_compare(folder: Path) -> dict:
     if not files:
         return {"error": "no RAW files found in this folder"}
     proc = subprocess.run(
-        [sys.executable, str(BASE_DIR / "rawconvert.py"), "compare",
-         str(files[0]), "--progress-json"],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        cli_command("compare", str(files[0]), "--progress-json"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        env=dict(os.environ, RAWCONVERT_RUN_CLI="1") if FROZEN else None)
     events = []
     for line in proc.stdout.splitlines():
         try:
@@ -307,6 +311,7 @@ class Handler(BaseHTTPRequestHandler):
                         "note": "Already-converted files are kept; running"
                                 " Convert again resumes where it left off."})
         elif route == "/api/quit":
+            JOBS.cancel()
             self._json({"ok": True})
             threading.Thread(target=self.server.shutdown,
                              daemon=True).start()
@@ -342,36 +347,65 @@ def already_running(port: int) -> bool:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
     # Frozen .app re-invokes itself as the CLI for conversion jobs
-    if os.environ.get("RAWCONVERT_RUN_CLI"):
-        return rawconvert.main(sys.argv[1:] if argv is None else argv)
+    # The Homebrew binary also accepts e.g. `rawconvert doctor` directly.
+    if os.environ.get("RAWCONVERT_RUN_CLI") or (argv and not argv[0].startswith("-")):
+        return rawconvert.main(argv)
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--version", action="version", version=rawconvert.__version__)
     args = parser.parse_args(argv)
+
+    if FROZEN and not args.serve:
+        launch.start_background(argv)
+        return 0
 
     try:
         server = create_server(args.port)
-    except OSError:
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        url = launch.running_url(args.port)
+        if url:
+            if not args.no_browser:
+                webbrowser.open(url)
+            return 0
         if already_running(args.port):
-            print("RawConvert is already running — use the browser tab"
-                  " that's already open (or quit that Terminal window"
-                  " and relaunch).")
+            launch.show_error("An older RawConvert session is already running. "
+                              "Use its browser tab and choose Quit RawConvert, "
+                              "then open this version again.")
             return 0
         raise
-    url = "http://127.0.0.1:%d/?token=%s" % (server.server_address[1], TOKEN)
-    print("RawConvert GUI running at %s" % url, flush=True)
-    print("Keep this window open while you work. Press Ctrl+C to quit.",
-          flush=True)
-    if not args.no_browser:
-        webbrowser.open(url)
+    port = server.server_address[1]
+    url = "http://127.0.0.1:%d/?token=%s" % (port, TOKEN)
     try:
+        launch.remember_url(port, url)
+        print("RawConvert GUI running at %s" % url, flush=True)
+        if not FROZEN:
+            print("Keep this window open while you work. Press Ctrl+C to quit.",
+                  flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nGoodbye.")
+    finally:
+        JOBS.cancel()
+        server.server_close()
+        launch.forget_url(port, url)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        if not FROZEN:
+            raise
+        launch.show_error("RawConvert could not start: %s\n\n"
+                          "Details: %s" % (exc, launch.state_dir() / "launch.log"))
+        sys.exit(1)

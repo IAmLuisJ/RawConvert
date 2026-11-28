@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — 2026-11-28
+
+- A self-contained Mac app for Apple Silicon and Intel: drag it into
+  Applications and launch it from Spotlight. Python is included, with no
+  Terminal window or Command Line Tools required for end users.
+- A Homebrew cask installs the app, the `rawconvert` command, and exiftool.
+  Release packaging pins the cask to the exact app archive's SHA-256.
+- Reopening the app returns to the existing browser session; closing the
+  tab leaves conversions running. Startup errors appear in a Mac dialog.
+- Fixed the compare step in packaged apps and exiftool detection when
+  launching from Finder instead of a shell.
+- Added an install and launch guide to the README and GitHub Pages site,
+  including current macOS first-launch approval and older command downloads.
+
 ## 1.0.2 — 2026-07-08
 
 - Fixed a crash when setting aside originals from folders whose names

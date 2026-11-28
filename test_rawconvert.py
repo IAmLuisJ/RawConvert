@@ -115,6 +115,14 @@ class TestExiftoolPath(TempDirTestCase):
             self.assertEqual(rawconvert.exiftool_path(),
                              "/usr/local/bin/exiftool")
 
+    def test_finder_launch_finds_homebrew_exiftool_outside_path(self):
+        with mock.patch.dict(rawconvert.os.environ, {"RAWCONVERT_EXIFTOOL": ""}), \
+             mock.patch.object(rawconvert.shutil, "which", return_value=None), \
+             mock.patch.object(rawconvert.os.path, "isfile",
+                               side_effect=lambda p: p == "/opt/homebrew/bin/exiftool"), \
+             mock.patch.object(rawconvert.os, "access", return_value=True):
+            self.assertEqual(rawconvert.exiftool_path(), "/opt/homebrew/bin/exiftool")
+
 
 class TestEngines(TempDirTestCase):
     def test_image_dimensions_parses_sips_output(self):

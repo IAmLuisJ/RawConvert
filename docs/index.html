@@ -58,6 +58,25 @@
   a.cta:hover { background: var(--amber-deep); border-color: var(--amber-deep); }
   .cta-meta { color: var(--ink-faint); font-size: .9rem; }
   .cta-meta b { color: var(--ink-soft); font-weight: 600; }
+  .guide-link, section a { color: var(--amber-deep); text-underline-offset: .2em; }
+  a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--amber); outline-offset: 4px;
+  }
+  .install { background: var(--paper-deep); border-bottom: 1px solid var(--line); }
+  .install h2 { margin-bottom: .7rem; }
+  .install .intro { max-width: 64ch; color: var(--ink-soft); margin: 0 0 1.8rem; }
+  .install-steps { padding-left: 1.4rem; max-width: 64ch; }
+  .install-steps li { padding-left: .4rem; margin: 1rem 0; }
+  .install-steps li::marker { color: var(--amber-deep); font-weight: 700; }
+  .install-steps small { display: block; color: var(--ink-soft); font-size: .92rem; }
+  .install pre { background: var(--paper); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1rem; overflow-x: auto; font-size: .85rem; }
+  .install details { max-width: 100%; }
+  .install details p { max-width: 68ch; }
+  .launch-note { border-left: 3px solid var(--amber); padding-left: 1rem;
+    max-width: 65ch; color: var(--ink-soft); }
+  .launch-note b { color: var(--ink); }
+  #install { scroll-margin-top: 1rem; }
 
   .shot { margin: 3.5rem 0 0; }
   .shot img {
@@ -131,6 +150,7 @@
          href="https://github.com/IAmLuisJ/RawConvert/releases/latest">
          Download for macOS</a>
       <span class="cta-meta"><b id="ver">free</b> · open source · no signup</span>
+      <a class="guide-link" href="#install">Install &amp; launch guide</a>
     </div>
     <figure class="shot">
       <img src="RawConvertScreenshot.png"
@@ -142,6 +162,66 @@
 </header>
 
 <div class="strip" role="presentation"></div>
+
+<section class="install" id="install" aria-labelledby="install-heading">
+  <div class="wrap">
+    <h2 id="install-heading">Install once. Open from Spotlight.</h2>
+    <p class="intro">The Mac app includes Python and runs on Apple Silicon
+      and Intel Macs with macOS 12 or later. No Terminal window to keep open.</p>
+    <p class="launch-note" id="legacy-release" hidden>The latest published
+      release is still the command-file download. Follow the
+      <a href="#command-guide">older download guide below</a>.
+      The app and Homebrew instructions apply to v1.1.0 and later.</p>
+    <ol class="install-steps">
+      <li><b>Download and unzip the Mac app.</b>
+        <small>Get <code>RawConvert-x.y.z-app.zip</code> from
+          <a data-download href="https://github.com/IAmLuisJ/RawConvert/releases/latest">Releases</a>
+          (v1.1.0+). Choose the file ending in <code>-app.zip</code>.</small></li>
+      <li><b>Drag RawConvert.app into Applications.</b>
+        <small>Open Downloads in Finder, unzip the file, then move the app
+          into the Applications folder.</small></li>
+      <li><b>Press ⌘ Space, type RawConvert, and press Return.</b>
+        <small>The wizard opens in your browser. You can also open it from
+          Applications or add it to the Dock.</small></li>
+    </ol>
+    <p class="launch-note"><b>Blocked on first launch?</b> Current builds
+      are not Apple-notarized. After trying to open the app from this
+      repository, go to <b>System Settings → Privacy &amp; Security →
+      Open Anyway</b> and confirm. See
+      <a href="https://support.apple.com/en-us/102445">Apple's instructions</a>.</p>
+    <details>
+      <summary>Install with Homebrew</summary>
+      <p>If you already use <a href="https://brew.sh">Homebrew</a>, these
+        commands install the app and exiftool together. Requires a
+        published v1.1.0+ app release.</p>
+      <pre><code>brew tap iamluisj/rawconvert https://github.com/IAmLuisJ/RawConvert
+brew install --cask iamluisj/rawconvert/rawconvert</code></pre>
+      <p>Then open <b>RawConvert</b> from Spotlight or Applications, or run
+        <code>rawconvert</code>. Python is included. Update with
+        <code>brew update</code>, then <code>brew upgrade --cask rawconvert</code>.</p>
+    </details>
+    <details>
+      <summary>Reopen the wizard or quit the app</summary>
+      <p>Closing the browser tab leaves RawConvert running. Open the app
+        from Spotlight again to return to the same session. To stop it,
+        click <b>Quit RawConvert</b> at the top of the wizard. You can
+        resume later by choosing the same photo folder.</p>
+    </details>
+    <details id="command-guide">
+      <summary>Have an older download or a RawConvert.command file?</summary>
+      <p>For v1.0.x or a zip without <code>-app</code> in its name, unzip
+        it, open the extracted folder, and double-click
+        <b>RawConvert.command</b>. Keep all the files together. If blocked,
+        use <b>Privacy &amp; Security → Open Anyway</b> for that file.</p>
+      <p>This source version needs Python 3.9+. On a new Mac it may offer
+        to install Apple's Command Line Tools. Let installation finish,
+        then open the command file again. Keep its Terminal window open
+        while you work. If it opens as text, right-click and choose
+        <b>Open With → Terminal</b>.</p>
+    </details>
+    <p><a href="https://github.com/IAmLuisJ/RawConvert/blob/main/LAUNCH.md">Full launch guide &amp; troubleshooting on GitHub</a></p>
+  </div>
+</section>
 
 <section>
   <div class="wrap">
@@ -208,16 +288,17 @@
     </details>
     <details>
       <summary>macOS says it's from an "unidentified developer."</summary>
-      <p>That's the standard notice for apps downloaded outside the App
-      Store. Right-click <code>RawConvert.command</code>, choose
-      <b>Open</b>, then click <b>Open</b> — once. After that it's a normal
-      double-click.</p>
+      <p>Current builds are not signed with an Apple Developer ID or
+      notarized. After trying to open the app downloaded from this
+      repository, go to <b>System Settings → Privacy &amp; Security →
+      Open Anyway</b> and confirm. See the <a href="#install">launch guide</a>.</p>
     </details>
     <details>
       <summary>It asked to install "Command Line Tools"?</summary>
-      <p>On a brand-new Mac, RawConvert needs a small free Apple component.
-      Click Install, give it a few minutes, and launch RawConvert again.
-      One-time thing.</p>
+      <p>The app download includes Python and does not need Command Line
+      Tools. Older or source downloads use a command file that may need
+      them. Let installation finish, then launch that command file again.
+      The <a href="#command-guide">older download guide</a> has the steps.</p>
     </details>
     <details>
       <summary>What do I need for DNG (the recommended format)?</summary>
@@ -247,14 +328,26 @@
 </footer>
 
 <script>
-// Progressive enhancement: point the button at the exact zip + show version.
+// Prefer the actual app even if a source zip is listed first in the release.
+// Keep the Releases link functional when the API is unavailable.
 fetch("https://api.github.com/repos/IAmLuisJ/RawConvert/releases/latest")
   .then((r) => r.ok ? r.json() : null)
   .then((rel) => {
     if (!rel) return;
-    const zip = (rel.assets || []).find((a) => a.name.endsWith(".zip"));
-    if (zip) document.getElementById("download").href =
-      zip.browser_download_url;
+    const assets = rel.assets || [];
+    const app = assets.find((a) => /^RawConvert-\d+\.\d+\.\d+-app\.zip$/.test(a.name));
+    const source = assets.find((a) => /^RawConvert-\d+\.\d+\.\d+\.zip$/.test(a.name));
+    const zip = app || source;
+    if (zip) {
+      document.getElementById("download").href = zip.browser_download_url;
+      document.querySelectorAll("[data-download]").forEach((link) => {
+        link.href = zip.browser_download_url;
+      });
+      document.getElementById("download").textContent =
+        app ? "Download Mac app" : "Download for macOS";
+      document.getElementById("legacy-release").hidden = Boolean(app);
+      if (!app) document.getElementById("command-guide").open = true;
+    }
     if (rel.tag_name) document.getElementById("ver").textContent =
       rel.tag_name.replace(/^v/, "v");
   })

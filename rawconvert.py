@@ -22,7 +22,7 @@ import tempfile
 import time
 from pathlib import Path
 
-__version__ = "1.0.2"
+__version__ = "1.1.0"
 
 RAW_EXTS = {".cr2", ".cr3"}
 FORMATS = {"jpeg": ".jpg", "heic": ".heic", "dng": ".dng"}
@@ -130,11 +130,18 @@ def have_sips() -> bool:
 
 def exiftool_path():
     """Path to exiftool: RAWCONVERT_EXIFTOOL override (used by the bundled
-    .app) first, then PATH lookup. None when unavailable."""
+    .app) first, then PATH and standard Homebrew locations. Finder launches
+    don't inherit a user's shell PATH. None when unavailable."""
     override = os.environ.get("RAWCONVERT_EXIFTOOL")
     if override and os.path.exists(override):
         return override
-    return shutil.which("exiftool")
+    found = shutil.which("exiftool")
+    if found:
+        return found
+    for candidate in ("/opt/homebrew/bin/exiftool", "/usr/local/bin/exiftool"):
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
 
 
 def have_exiftool() -> bool:

@@ -529,22 +529,34 @@ $("#quitApp").onclick = async () => {
   try { await api("/api/quit", {}); } catch (e) { /* server went away */ }
   document.body.innerHTML =
     "<p style='padding:3rem;font-family:system-ui'>RawConvert has quit —" +
-    " you can close this tab.</p>";
+    " you can close this tab. Open RawConvert from Spotlight whenever" +
+    " you want to return.</p>";
 };
 
 /* -- boot ----------------------------------------------------------------- */
+function launchHelp(message) {
+  document.body.innerHTML =
+    "<div style='padding:3rem;font-family:system-ui;max-width:42rem'>" +
+    "<h1>Open RawConvert to continue.</h1><p>" + message + "</p>" +
+    "<p>Press <b>⌘ Space</b>, type <b>RawConvert</b>, and press Return." +
+    " You can also open it from Applications.</p>" +
+    "<p>Using the source download? Open <b>RawConvert.command</b>" +
+    " from the extracted folder.</p></div>";
+}
 (async function boot() {
   if (!token) {
-    document.body.innerHTML =
-      "<p style='padding:3rem;font-family:system-ui'>Missing session link — " +
-      "please open RawConvert by double-clicking <b>RawConvert.command</b>.</p>";
+    launchHelp("This page needs a fresh session link from the app.");
     return;
   }
-  go(1);
-  await checkup();
-  // if a job is already running (page reopened), jump straight to progress
-  const s = await api("/api/job");
-  if (s.running) { state.folder = s.folder; go(5); poll(); }
+  try {
+    go(1);
+    await checkup();
+    // if a job is already running (page reopened), jump straight to progress
+    const s = await api("/api/job");
+    if (s.running) { state.folder = s.folder; go(5); poll(); }
+  } catch (e) {
+    launchHelp("This browser tab could not reconnect to your session.");
+  }
 })();
 </script>
 </body>
